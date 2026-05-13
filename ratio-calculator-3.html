@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ratio Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0b0e13;
+      --panel:     #111620;
+      --border:    #1e2a3a;
+      --accent:    #f5a623;
+      --accent2:   #3de0c8;
+      --danger:    #ff4f4f;
+      --muted:     #3a4a5a;
+      --text:      #c8d8e8;
+      --text-dim:  #5a7080;
+      --mono:      'Share Tech Mono', monospace;
+      --sans:      'Barlow Condensed', sans-serif;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+    }
+
+    /* Blueprint grid background */
+    body {
+      background-image:
+        linear-gradient(rgba(30,42,58,0.35) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30,42,58,0.35) 1px, transparent 1px);
+      background-size: 40px 40px;
+      background-attachment: fixed;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 28px 32px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      position: relative;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0;
+      width: 320px; height: 2px;
+      background: var(--accent);
+    }
+    .header-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--accent);
+      letter-spacing: 0.18em;
+      background: rgba(245,166,35,0.08);
+      border: 1px solid rgba(245,166,35,0.3);
+      padding: 3px 8px;
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-family: var(--sans);
+      font-weight: 900;
+      font-size: clamp(28px, 5vw, 48px);
+      letter-spacing: -0.01em;
+      line-height: 1;
+      color: #fff;
+    }
+    h1 span { color: var(--accent); }
+    .subtitle {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      margin-top: 6px;
+    }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* ── Section label ── */
+    .section-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Cards ── */
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) {
+      .cards { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: var(--muted); }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .card.consumer::before { background: var(--accent); }
+    .card.supplier::before { background: var(--accent2); }
+
+    .card-icon {
+      font-size: 28px;
+      margin-bottom: 14px;
+      display: block;
+    }
+    .card-title {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .consumer .card-title { color: var(--accent); }
+    .supplier .card-title { color: var(--accent2); }
+    .card-desc {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    /* ── Inputs ── */
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      transition: border-color 0.2s;
+    }
+    .input-row:focus-within { border-color: var(--muted); }
+    .input-row input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 16px;
+      padding: 10px 14px;
+      width: 100%;
+    }
+    .input-row input::placeholder { color: var(--muted); }
+    .unit-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      padding: 0 12px;
+      white-space: nowrap;
+      border-left: 1px solid var(--border);
+      height: 42px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Live rate pill */
+    .rate-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      margin-top: 10px;
+      padding: 5px 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+    }
+    .rate-pill .rate-val {
+      font-size: 14px;
+      font-weight: bold;
+      color: #fff;
+    }
+    .consumer .rate-pill .rate-val { color: var(--accent); }
+    .supplier .rate-pill .rate-val { color: var(--accent2); }
+    .rate-label { color: var(--text-dim); }
+
+    /* ── Formula strip ── */
+    .formula-strip {
+      background: rgba(245,166,35,0.04);
+      border: 1px solid rgba(245,166,35,0.15);
+      padding: 14px 20px;
+      margin-bottom: 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .formula-strip .f-chunk { color: var(--text); }
+    .formula-strip .f-accent { color: var(--accent); }
+    .formula-strip .f-accent2 { color: var(--accent2); }
+    .formula-strip .f-result { color: #fff; font-size: 14px; }
+    .formula-strip .f-op { color: var(--muted); }
+
+    /* ── Result panel ── */
+    .result-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+    .result-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+
+    .result-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .result-num-group { display: flex; align-items: flex-end; gap: 8px; }
+    .result-num {
+      font-family: var(--mono);
+      font-size: clamp(56px, 12vw, 96px);
+      font-weight: normal;
+      line-height: 1;
+      color: var(--accent);
+      transition: all 0.3s;
+    }
+    .result-num.exact { color: var(--accent2); }
+    .result-num.empty { color: var(--muted); }
+    .result-label {
+      font-family: var(--sans);
+      font-weight: 300;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      padding-bottom: 14px;
+      max-width: 160px;
+      line-height: 1.4;
+    }
+
+    .result-breakdown {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .breakdown-item {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+    .breakdown-item .bi-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      letter-spacing: 0.12em;
+      margin-bottom: 4px;
+    }
+    .breakdown-item .bi-val {
+      font-family: var(--mono);
+      font-size: 18px;
+      color: #fff;
+    }
+    .breakdown-item .bi-val.c { color: var(--accent); }
+    .breakdown-item .bi-val.s { color: var(--accent2); }
+
+    /* machine name inputs */
+    .name-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 600px) { .name-row { grid-template-columns: 1fr; } }
+    .name-field label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .name-field input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      outline: none;
+      color: #fff;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: 0.05em;
+      padding: 10px 14px;
+      transition: border-color 0.2s;
+    }
+    .name-field input:focus { border-color: var(--muted); }
+    .name-field input::placeholder { color: var(--muted); font-weight: 400; }
+
+    /* ── Warn note ── */
+    .warn-note {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      margin-top: 16px;
+      padding: 10px 14px;
+      background: rgba(245,166,35,0.06);
+      border-left: 2px solid var(--accent);
+      display: none;
+    }
+
+    .warn-note.flip {
+      color: var(--accent2);
+      background: rgba(61,224,200,0.06);
+      border-left-color: var(--accent2);
+    }
+    .corner-deco {
+      position: absolute;
+      bottom: 12px; right: 12px;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── Reset button ── */
+    .btn-reset {
+      margin-top: 20px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 10px 20px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-reset:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+
+    /* animated glow on result change */
+    @keyframes pulse-border {
+      0%   { box-shadow: 0 0 0 0 rgba(245,166,35,0.4); }
+      70%  { box-shadow: 0 0 0 8px rgba(245,166,35,0); }
+      100% { box-shadow: 0 0 0 0 rgba(245,166,35,0); }
+    }
+    .result-panel.flash { animation: pulse-border 0.5s ease-out; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="header-badge">PRODUCTION TOOL v1.0</div>
+    <h1>MACHINE <span>RATIO</span> CALC</h1>
+    <div class="subtitle">// how many suppliers does one consumer need?</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Machine name inputs -->
+  <div class="section-label">Machine Names <span style="font-size:9px;color:var(--muted)">(optional)</span></div>
+  <div class="name-row">
+    <div class="name-field">
+      <label>Consumer machine</label>
+      <input type="text" id="consumerName" placeholder="e.g. Foundry" />
+    </div>
+    <div class="name-field">
+      <label>Supplier machine</label>
+      <input type="text" id="supplierName" placeholder="e.g. Water Pump 2" />
+    </div>
+  </div>
+
+  <!-- Input cards -->
+  <div class="section-label">Inputs</div>
+  <div class="cards">
+
+    <!-- Consumer -->
+    <div class="card consumer">
+      <span class="card-icon">🏭</span>
+      <div class="card-title">Consumer</div>
+      <div class="card-desc">The machine that needs the resource</div>
+
+      <div class="field">
+        <label>Total Resource Needed</label>
+        <div class="input-row">
+          <input type="number" id="cTotal" placeholder="5000" min="0" step="any" />
+          <div class="unit-tag" id="cTotalUnit">units</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Cycle Time</label>
+        <div class="input-row">
+          <input type="number" id="cTime" placeholder="182" min="0.001" step="any" />
+          <div class="unit-tag">seconds</div>
+        </div>
+      </div>
+
+      <div class="rate-pill">
+        <span class="rate-label">Rate needed:</span>
+        <span class="rate-val" id="cRate">—</span>
+        <span class="rate-label">/ sec</span>
+      </div>
+    </div>
+
+    <!-- Supplier -->
+    <div class="card supplier">
+      <span class="card-icon">⚙️</span>
+      <div class="card-title">Supplier</div>
+      <div class="card-desc">The machine that provides the resource</div>
+
+      <div class="field">
+        <label>Total Resource Given</label>
+        <div class="input-row">
+          <input type="number" id="sTotal" placeholder="36" min="0" step="any" />
+          <div class="unit-tag" id="sTotalUnit">units</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Cycle Time</label>
+        <div class="input-row">
+          <input type="number" id="sTime" placeholder="6" min="0.001" step="any" />
+          <div class="unit-tag">seconds</div>
+        </div>
+      </div>
+
+      <div class="rate-pill">
+        <span class="rate-label">Rate given:</span>
+        <span class="rate-val" id="sRate">—</span>
+        <span class="rate-label">/ sec</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formula strip -->
+  <div class="formula-strip" id="formulaStrip">
+    <span class="f-accent" id="fCRate">?</span>
+    <span class="f-op">(consumer rate)</span>
+    <span class="f-op">÷</span>
+    <span class="f-accent2" id="fSRate">?</span>
+    <span class="f-op">(supplier rate)</span>
+    <span class="f-op">=</span>
+    <span class="f-result" id="fRaw">—</span>
+    <span class="f-op" id="fArrowLabel">→ round →</span>
+    <span class="f-result" id="fRounded" style="color:var(--accent)">—</span>
+    <span class="f-op" id="fSuffix">suppliers</span>
+  </div>
+
+  <!-- Result -->
+  <div class="section-label">Result</div>
+  <div class="result-panel" id="resultPanel">
+    <div class="result-row">
+      <div class="result-num-group">
+        <div class="result-num empty" id="resultNum">—</div>
+      </div>
+      <div class="result-label" id="resultLabel">Enter values above to see how many supplier machines you need</div>
+    </div>
+
+    <div class="result-breakdown">
+      <div class="breakdown-item">
+        <div class="bi-label">Consumer rate needed</div>
+        <div class="bi-val c" id="bdCRate">—</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="bi-label">Supplier rate (×1)</div>
+        <div class="bi-val s" id="bdSRate">—</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="bi-label">Raw ratio</div>
+        <div class="bi-val" id="bdRaw">—</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="bi-label">Rounded up</div>
+        <div class="bi-val" id="bdRounded">—</div>
+      </div>
+    </div>
+
+    <div class="warn-note" id="warnNote"></div>
+    <div class="corner-deco">RATIO-CALC // CEIL(a÷b)</div>
+  </div>
+
+  <button class="btn-reset" id="resetBtn">[ RESET ALL ]</button>
+
+</main>
+
+<script>
+  const ids = {
+    cTotal:       document.getElementById('cTotal'),
+    cTime:        document.getElementById('cTime'),
+    sTotal:       document.getElementById('sTotal'),
+    sTime:        document.getElementById('sTime'),
+    cName:        document.getElementById('consumerName'),
+    sName:        document.getElementById('supplierName'),
+
+    cRate:        document.getElementById('cRate'),
+    sRate:        document.getElementById('sRate'),
+
+    fCRate:       document.getElementById('fCRate'),
+    fSRate:       document.getElementById('fSRate'),
+    fRaw:         document.getElementById('fRaw'),
+    fRounded:     document.getElementById('fRounded'),
+    fArrowLabel:  document.getElementById('fArrowLabel'),
+    fSuffix:      document.getElementById('fSuffix'),
+
+    resultNum:    document.getElementById('resultNum'),
+    resultLabel:  document.getElementById('resultLabel'),
+
+    bdCRate:      document.getElementById('bdCRate'),
+    bdSRate:      document.getElementById('bdSRate'),
+    bdRaw:        document.getElementById('bdRaw'),
+    bdRounded:    document.getElementById('bdRounded'),
+
+    warnNote:     document.getElementById('warnNote'),
+    resultPanel:  document.getElementById('resultPanel'),
+    resetBtn:     document.getElementById('resetBtn'),
+  };
+
+  function fmt(n, decimals = 4) {
+    if (isNaN(n)) return '—';
+    // trim trailing zeros but keep at least 2 decimals if fractional
+    const s = parseFloat(n.toFixed(decimals)).toString();
+    return s;
+  }
+
+  function flash() {
+    ids.resultPanel.classList.remove('flash');
+    void ids.resultPanel.offsetWidth;
+    ids.resultPanel.classList.add('flash');
+  }
+
+  function calculate() {
+    const cTot = parseFloat(ids.cTotal.value);
+    const cTim = parseFloat(ids.cTime.value);
+    const sTot = parseFloat(ids.sTotal.value);
+    const sTim = parseFloat(ids.sTime.value);
+
+    const cName = ids.cName.value.trim() || 'Consumer';
+    const sName = ids.sName.value.trim() || 'Supplier';
+
+    // Rates
+    const cRate = (cTot > 0 && cTim > 0) ? cTot / cTim : NaN;
+    const sRate = (sTot > 0 && sTim > 0) ? sTot / sTim : NaN;
+
+    // Update live rate pills
+    ids.cRate.textContent = isNaN(cRate) ? '—' : fmt(cRate, 4);
+    ids.sRate.textContent = isNaN(sRate) ? '—' : fmt(sRate, 4);
+
+    // Formula strip
+    ids.fCRate.textContent = isNaN(cRate) ? '?' : fmt(cRate, 4);
+    ids.fSRate.textContent = isNaN(sRate) ? '?' : fmt(sRate, 4);
+
+    if (!isNaN(cRate) && !isNaN(sRate)) {
+      const raw   = cRate / sRate;
+      const exact = (raw % 1 === 0);
+
+      // FLIP MODE: one supplier can handle multiple consumers
+      if (raw < 1 && raw > 0) {
+        const consumersPerSupplier     = 1 / raw;
+        const consumersRounded         = Math.round(consumersPerSupplier);
+        const consumersRoundedExact    = (consumersRounded === consumersPerSupplier);
+
+        ids.fRaw.textContent      = fmt(raw, 6);
+        ids.fArrowLabel.textContent = '→ 1 ÷ ratio →';
+        ids.fRounded.textContent  = consumersRounded;
+        ids.fSuffix.textContent   = 'consumers per supplier';
+
+        ids.resultNum.textContent = consumersRounded;
+        ids.resultNum.className   = 'result-num' + (consumersRoundedExact ? ' exact' : '');
+        ids.resultLabel.textContent =
+          `1 ${sName} can supply ${consumersRounded} ${cName}${consumersRounded !== 1 ? 's' : ''} — add more consumers`;
+
+        ids.bdCRate.textContent   = fmt(cRate, 4) + ' / sec';
+        ids.bdSRate.textContent   = fmt(sRate, 4) + ' / sec';
+        ids.bdRaw.textContent     = fmt(raw, 6) + ' (< 1 → flipped)';
+        ids.bdRounded.textContent = consumersRounded + ' consumers / supplier';
+
+        ids.warnNote.className    = 'warn-note flip';
+        ids.warnNote.style.display = 'block';
+        const underPct = ((consumersRounded * cRate) - sRate) / sRate * 100;
+        if (!consumersRoundedExact) {
+          ids.warnNote.textContent =
+            `↑ Supplier is at ~${fmt(Math.min((consumersRounded * cRate) / sRate * 100, 100), 1)}% load with ${consumersRounded} consumers. ` +
+            (consumersRounded * cRate > sRate
+              ? `Slightly under-supplying by ${fmt((consumersRounded * cRate) - sRate, 2)} / sec — pipes won't overflow.`
+              : `Slight surplus of ${fmt(sRate - (consumersRounded * cRate), 2)} / sec.`);
+        } else {
+          ids.warnNote.textContent = `✓ Perfect fit — 1 ${sName} exactly supplies ${consumersRounded} ${cName}${consumersRounded !== 1 ? 's' : ''}.`;
+        }
+
+      } else {
+        // NORMAL MODE: need multiple suppliers for 1 consumer
+        const rounded = Math.round(raw);
+        ids.fRaw.textContent      = fmt(raw, 6);
+        ids.fArrowLabel.textContent = '→ round →';
+        ids.fRounded.textContent  = rounded;
+        ids.fSuffix.textContent   = 'suppliers';
+
+        ids.resultNum.textContent = rounded;
+        ids.resultNum.className   = 'result-num' + (exact ? ' exact' : '');
+        ids.resultLabel.textContent =
+          `${sName}${rounded !== 1 ? 's' : ''} needed to supply 1 ${cName}`;
+
+        ids.bdCRate.textContent   = fmt(cRate, 4) + ' / sec';
+        ids.bdSRate.textContent   = fmt(sRate, 4) + ' / sec';
+        ids.bdRaw.textContent     = fmt(raw, 6);
+        ids.bdRounded.textContent = rounded;
+
+        ids.warnNote.className = 'warn-note';
+        const diff    = (rounded * sRate) - cRate;
+        const diffPct = (diff / cRate) * 100;
+        if (!exact && Math.abs(diffPct) > 0.01) {
+          ids.warnNote.style.display = 'block';
+          if (diff > 0) {
+            ids.warnNote.textContent =
+              `⚠ Slight over-supply: ${rounded} × ${fmt(sRate, 4)} = ${fmt(rounded * sRate, 4)} / sec vs ${fmt(cRate, 4)} needed (+${fmt(diffPct, 1)}% surplus).`;
+          } else {
+            ids.warnNote.textContent =
+              `⚠ Slight under-supply: ${rounded} × ${fmt(sRate, 4)} = ${fmt(rounded * sRate, 4)} / sec vs ${fmt(cRate, 4)} needed (${fmt(diffPct, 1)}%). Consider +1 supplier if this matters.`;
+          }
+        } else {
+          ids.warnNote.style.display = 'none';
+        }
+      }
+
+      flash();
+    } else {
+      ids.fRaw.textContent      = '—';
+      ids.fRounded.textContent  = '—';
+      ids.resultNum.textContent = '—';
+      ids.resultNum.className   = 'result-num empty';
+      ids.resultLabel.textContent = 'Enter values above to see how many supplier machines you need';
+      ids.bdCRate.textContent   = '—';
+      ids.bdSRate.textContent   = '—';
+      ids.bdRaw.textContent     = '—';
+      ids.bdRounded.textContent = '—';
+      ids.warnNote.style.display = 'none';
+    }
+  }
+
+  // All inputs trigger recalc
+  [ids.cTotal, ids.cTime, ids.sTotal, ids.sTime, ids.cName, ids.sName].forEach(el => {
+    el.addEventListener('input', calculate);
+  });
+
+  ids.resetBtn.addEventListener('click', () => {
+    [ids.cTotal, ids.cTime, ids.sTotal, ids.sTime, ids.cName, ids.sName].forEach(el => {
+      el.value = '';
+    });
+    calculate();
+  });
+
+  // Seed with the tutorial example
+  ids.cName.value  = 'Foundry';
+  ids.sName.value  = 'Water Pump 2';
+  ids.cTotal.value = '5000';
+  ids.cTime.value  = '182';
+  ids.sTotal.value = '36';
+  ids.sTime.value  = '6';
+  calculate();
+</script>
+</body>
+</html>
